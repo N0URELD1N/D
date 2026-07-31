@@ -1,0 +1,870 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Our Special Story ❤️</title>
+
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Alex+Brush&family=Amiri:ital,wght@0,400;0,700;1,400&family=Caveat:wght@500;600;700&family=Playfair+Display:ital,wght@0,600;1,400&display=swap" rel="stylesheet">
+
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            user-select: none;
+            -webkit-user-select: none;
+        }
+
+        body {
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            background: #fce4ec;
+            font-family: 'Caveat', cursive;
+            overflow-x: hidden;
+            position: relative;
+        }
+
+        /* ---------------- 0. LOCK SCREEN ---------------- */
+        #lockScreen {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: #fce4ec;
+            z-index: 1000;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            transition: opacity 1s ease, transform 1s ease;
+        }
+
+        .lock-title {
+            font-family: 'Playfair Display', serif;
+            font-size: 26px;
+            color: #ad4269;
+            margin-bottom: 35px;
+            text-align: center;
+            padding: 0 20px;
+        }
+
+        .fingerprint-container {
+            position: relative;
+            width: 120px;
+            height: 120px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            cursor: pointer;
+        }
+
+        .heart-icon {
+            font-size: 80px;
+            color: #f2b3c4;
+            transition: transform 0.2s ease, color 0.3s ease;
+            position: relative;
+            z-index: 2;
+        }
+
+        .progress-ring {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            transform: rotate(-90deg);
+            z-index: 1;
+        }
+
+        .progress-ring-circle {
+            stroke: #ad4269;
+            stroke-dasharray: 345;
+            stroke-dashoffset: 345;
+            transition: stroke-dashoffset 0.1s linear;
+        }
+
+        .lock-hint {
+            margin-top: 30px;
+            font-size: 20px;
+            color: #888;
+            font-family: 'Caveat', cursive;
+        }
+
+        #lockScreen.unlocked {
+            opacity: 0;
+            transform: scale(2);
+            pointer-events: none;
+        }
+
+        /* ---------------- 🌸 FALLING PETALS ---------------- */
+        .falling-petals {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 50;
+            overflow: hidden;
+        }
+
+        .petal-particle {
+            position: absolute;
+            background: #e88ca8;
+            border-radius: 15px 0 15px 0;
+            opacity: 0.7;
+            animation: fall linear infinite;
+        }
+
+        @keyframes fall {
+            0% {
+                transform: translateY(-10vh) rotate(0deg) scale(0.8);
+                opacity: 0.8;
+            }
+            100% {
+                transform: translateY(105vh) rotate(360deg) scale(1.2);
+                opacity: 0.2;
+            }
+        }
+
+        /* 🎵 MUSIC CONTROL */
+        .music-control {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            z-index: 100;
+            background: rgba(255, 255, 255, 0.85);
+            border: 2px solid #e88ca8;
+            border-radius: 50px;
+            padding: 8px 16px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            cursor: pointer;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+            font-family: 'Caveat', cursive;
+            font-size: 20px;
+            color: #ad4269;
+            transition: all 0.3s ease;
+            backdrop-filter: blur(5px);
+        }
+
+        .music-control:hover {
+            transform: scale(1.05);
+            background: #fff;
+        }
+
+        /* PAGE STRUCTURE */
+        .page {
+            width: 100%;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            position: absolute;
+            top: 0;
+            left: 0;
+            transition: opacity 0.8s ease, transform 0.8s ease;
+            padding: 40px 15px;
+        }
+
+        #page1 { z-index: 3; }
+        
+        #page2 {
+            z-index: 2;
+            opacity: 0;
+            pointer-events: none;
+            transform: translateY(20px);
+            background: #fbf6ee;
+        }
+
+        #page3 {
+            z-index: 1;
+            opacity: 0;
+            pointer-events: none;
+            transform: translateY(20px);
+            background: #fce4ec;
+        }
+
+        /* BORDER FLOWERS */
+        .border-flowers-left, .border-flowers-right {
+            position: fixed;
+            top: 0;
+            bottom: 0;
+            width: 70px;
+            pointer-events: none;
+            background-repeat: repeat-y;
+            background-size: contain;
+            opacity: 0.85;
+            z-index: 10;
+        }
+
+        .border-flowers-left {
+            left: 10px;
+            background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 400'%3E%3Cpath fill='%23e8a5c8' d='M30,50 Q45,20 50,50 Q65,40 50,70 Q20,80 30,50 Z'/%3E%3Ccircle cx='50' cy='50' r='6' fill='%23d81b60'/%3E%3Cpath fill='%23a5d6a7' d='M20,100 Q40,120 15,140 Q10,120 20,100 Z'/%3E%3Cpath fill='%23b39ddb' d='M40,180 Q60,160 55,190 Q35,210 40,180 Z'/%3E%3Cpath fill='%23e8a5c8' d='M35,260 Q50,230 55,260 Q70,250 55,280 Q25,290 35,260 Z'/%3E%3Ccircle cx='55' cy='260' r='6' fill='%23d81b60'/%3E%3Cpath fill='%23a5d6a7' d='M25,320 Q45,340 20,360 Q15,340 25,320 Z'/%3E%3C/svg%3E");
+        }
+
+        .border-flowers-right {
+            right: 10px;
+            transform: scaleX(-1);
+            background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 400'%3E%3Cpath fill='%23e8a5c8' d='M30,50 Q45,20 50,50 Q65,40 50,70 Q20,80 30,50 Z'/%3E%3Ccircle cx='50' cy='50' r='6' fill='%23d81b60'/%3E%3Cpath fill='%23a5d6a7' d='M20,100 Q40,120 15,140 Q10,120 20,100 Z'/%3E%3Cpath fill='%23b39ddb' d='M40,180 Q60,160 55,190 Q35,210 40,180 Z'/%3E%3Cpath fill='%23e8a5c8' d='M35,260 Q50,230 55,260 Q70,250 55,280 Q25,290 35,260 Z'/%3E%3Ccircle cx='55' cy='260' r='6' fill='%23d81b60'/%3E%3Cpath fill='%23a5d6a7' d='M25,320 Q45,340 20,360 Q15,340 25,320 Z'/%3E%3C/svg%3E");
+        }
+
+        /* PAGE 1: ENVELOPE */
+        .title {
+            font-family: 'Alex Brush', cursive;
+            font-size: 55px;
+            color: #ad4269;
+            margin-bottom: 40px;
+            transition: opacity 0.4s ease;
+        }
+
+        .title.hidden { opacity: 0; }
+
+        .envelope-container {
+            position: relative;
+            width: 320px;
+            height: 200px;
+            cursor: pointer;
+        }
+
+        .letter {
+            position: absolute;
+            bottom: 10px;
+            left: 5%;
+            width: 90%;
+            height: 170px;
+            background: #fffdfa;
+            border-radius: 8px;
+            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.08);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            text-align: center;
+            padding: 20px;
+            transition: transform 0.8s cubic-bezier(0.4, 0, 0.2, 1);
+            z-index: 2;
+        }
+
+        .letter-text {
+            font-size: 32px;
+            color: #4a4a4a;
+            line-height: 1.4;
+            font-family: 'Caveat', cursive;
+        }
+
+        .envelope-container.open .letter {
+            transform: translateY(-130px);
+            z-index: 5;
+        }
+
+        .envelope-back {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            background: #e6a1b5;
+            border-radius: 8px;
+            z-index: 1;
+        }
+
+        .envelope-flap {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 0;
+            height: 0;
+            border-left: 160px solid transparent;
+            border-right: 160px solid transparent;
+            border-top: 115px solid #eaa2b7;
+            transform-origin: top;
+            transition: transform 0.6s ease, z-index 0.6s ease;
+            z-index: 4;
+        }
+
+        .envelope-container.open .envelope-flap {
+            transform: rotateX(180deg);
+            z-index: 1;
+        }
+
+        .envelope-front {
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            width: 0;
+            height: 0;
+            border-left: 160px solid #f2b3c4;
+            border-right: 160px solid #f2b3c4;
+            border-bottom: 110px solid #eb9db3;
+            border-radius: 0 0 8px 8px;
+            z-index: 3;
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.1);
+        }
+
+        .stamp {
+            position: absolute;
+            top: 15px;
+            right: 15px;
+            width: 38px;
+            height: 48px;
+            background: #fffdfa;
+            border: 2px dashed #e294aa;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            z-index: 4;
+            font-size: 16px;
+        }
+
+        .wax-seal {
+            position: absolute;
+            top: 105px;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            width: 50px;
+            height: 50px;
+            background: radial-gradient(circle, #800e2e 0%, #4a0014 100%);
+            border-radius: 50%;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            box-shadow: 0 4px 8px rgba(0,0,0,0.3);
+            z-index: 5;
+            transition: opacity 0.4s ease, transform 0.4s ease;
+        }
+
+        .wax-seal::after {
+            content: '♥';
+            color: #f7cad0;
+            font-size: 22px;
+        }
+
+        .envelope-container.open .wax-seal {
+            opacity: 0;
+            transform: translate(-50%, -50%) scale(0.5);
+            pointer-events: none;
+        }
+
+        /* CUTE BUTTONS */
+        .cute-btn {
+            margin-top: 35px;
+            padding: 12px 35px;
+            background: #e88ca8;
+            color: white;
+            border: none;
+            border-radius: 25px;
+            font-family: 'Caveat', cursive;
+            font-size: 26px;
+            font-weight: bold;
+            cursor: pointer;
+            box-shadow: 0 6px 15px rgba(232, 140, 168, 0.4);
+            opacity: 0;
+            transform: translateY(20px);
+            pointer-events: none;
+            transition: all 0.5s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        }
+
+        .cute-btn.visible {
+            opacity: 1;
+            transform: translateY(0);
+            pointer-events: auto;
+        }
+
+        .cute-btn:hover {
+            background: #d97593;
+            transform: translateY(-3px) scale(1.05);
+            box-shadow: 0 8px 20px rgba(217, 117, 147, 0.5);
+        }
+
+        /* PAGE 2: LETTER CARD */
+        .letter-card {
+            max-width: 480px;
+            width: 100%;
+            background: #faf4e8;
+            border: 2px solid #d4b896;
+            outline: 6px solid #faf4e8;
+            border-radius: 12px;
+            padding: 30px 25px;
+            position: relative;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.08);
+            margin: auto;
+        }
+
+        .letter-header {
+            text-align: center;
+            position: relative;
+            margin-bottom: 25px;
+        }
+
+        .letter-title {
+            font-family: 'Alex Brush', cursive;
+            font-size: 50px;
+            color: #b83b5e;
+            display: inline-block;
+        }
+
+        .divider {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-top: -10px;
+        }
+
+        .divider::before, .divider::after {
+            content: '';
+            height: 1px;
+            width: 80px;
+            background: #c2a685;
+        }
+
+        .divider-dot {
+            width: 6px;
+            height: 6px;
+            background: #c2a685;
+            border-radius: 50%;
+            margin: 0 10px;
+        }
+
+        .frames-container {
+            display: flex;
+            justify-content: center;
+            gap: 20px;
+            margin-bottom: 25px;
+        }
+
+        .frame {
+            width: 130px;
+            height: 160px;
+            border-radius: 50px / 70px;
+            border: 6px solid #7a6248;
+            box-shadow: inset 0 0 10px rgba(0,0,0,0.5), 0 5px 12px rgba(0,0,0,0.2);
+            overflow: hidden;
+            background: #ddd;
+        }
+
+        .frame img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        .salutation {
+            font-family: 'Playfair Display', serif;
+            font-style: italic;
+            font-size: 24px;
+            color: #2b2b2b;
+            margin-bottom: 15px;
+            text-decoration: underline;
+            text-underline-offset: 6px;
+            text-decoration-color: #d4c2ad;
+        }
+
+        /* Arabic Message Container inside English Interface */
+        .typed-message {
+            font-family: 'Amiri', serif; /* خط عربي للرسالة */
+            font-size: 22px;
+            color: #3a3a3a;
+            line-height: 2.1;
+            min-height: 180px;
+            white-space: pre-wrap;
+            border-bottom: 1px solid #e2d2be;
+            direction: rtl; /* اتجاه عربي للرسالة */
+            text-align: right;
+        }
+
+        .cursor {
+            display: inline-block;
+            width: 2px;
+            height: 22px;
+            background-color: #ad4269;
+            margin-left: 2px;
+            animation: blink 0.7s infinite;
+            vertical-align: middle;
+        }
+
+        @keyframes blink {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0; }
+        }
+
+        .signature {
+            text-align: right;
+            margin-top: 20px;
+            font-family: 'Playfair Display', serif;
+            font-style: italic;
+            font-size: 22px;
+            color: #2b2b2b;
+            opacity: 0;
+            transition: opacity 1s ease;
+        }
+
+        .signature.visible { opacity: 1; }
+
+        /* PAGE 3: LOVE COUNTER */
+        .counter-card {
+            max-width: 480px;
+            width: 100%;
+            background: #fffdfa;
+            border-radius: 20px;
+            padding: 35px 20px;
+            text-align: center;
+            box-shadow: 0 10px 30px rgba(173, 66, 105, 0.15);
+            border: 2px solid #f2b3c4;
+        }
+
+        .counter-title {
+            font-family: 'Alex Brush', cursive;
+            font-size: 48px;
+            color: #ad4269;
+            margin-bottom: 10px;
+        }
+
+        .start-date-label {
+            font-size: 22px;
+            color: #7a6248;
+            margin-bottom: 30px;
+        }
+
+        .timer-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 12px;
+            margin-bottom: 25px;
+        }
+
+        .timer-box {
+            background: #fff0f5;
+            border: 1px solid #f2b3c4;
+            border-radius: 12px;
+            padding: 15px 5px;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.03);
+        }
+
+        .timer-number {
+            font-size: 34px;
+            font-weight: bold;
+            color: #b83b5e;
+            line-height: 1;
+        }
+
+        .timer-unit {
+            font-size: 18px;
+            color: #666;
+            margin-top: 5px;
+        }
+
+        .counter-footer {
+            font-size: 26px;
+            color: #ad4269;
+            margin-top: 15px;
+        }
+    </style>
+</head>
+<body>
+
+    <!-- 0. LOCK SCREEN -->
+    <div id="lockScreen">
+        <div class="lock-title">To my favorite person... ❤️<br>Hold your heart here to enter</div>
+        
+        <div class="fingerprint-container" id="heartLock">
+            <svg class="progress-ring">
+                <circle class="progress-ring-circle" id="progressCircle" stroke-width="6" fill="transparent" r="55" cx="60" cy="60"/>
+            </svg>
+            <div class="heart-icon" id="heartIcon">♥</div>
+        </div>
+
+        <div class="lock-hint" id="lockHint">Press & hold for 3 seconds</div>
+    </div>
+
+    <!-- 🌸 FALLING PETALS -->
+    <div class="falling-petals" id="petalsContainer"></div>
+
+    <!-- 🎵 MUSIC CONTROL -->
+    <audio id="bgMusic" loop preload="auto">
+        <source src="https://cdn.pixabay.com/download/audio/2022/05/27/audio_1808fbf07a.mp3?filename=romantic-piano-112188.mp3" type="audio/mpeg">
+    </audio>
+
+    <button class="music-control" id="musicToggle">
+        <span id="musicIcon">🎵</span>
+        <span id="musicText">Play Music</span>
+    </button>
+
+    <div class="border-flowers-left"></div>
+    <div class="border-flowers-right"></div>
+
+    <!-- ================= PAGE 1 ================= -->
+    <div class="page" id="page1">
+        <h1 class="title" id="titleText">Click Me</h1>
+
+        <div class="envelope-container" id="envelope">
+            <div class="envelope-back"></div>
+            
+            <div class="letter">
+                <div class="letter-text">
+                    For my special<br>person, Dana
+                </div>
+            </div>
+
+            <div class="envelope-flap"></div>
+            <div class="envelope-front"></div>
+            <div class="stamp">❤️</div>
+            <div class="wax-seal"></div>
+        </div>
+
+        <button class="cute-btn" id="nextBtn1">Next ♡</button>
+    </div>
+
+    <!-- ================= PAGE 2 ================= -->
+    <div class="page" id="page2">
+        <div class="letter-card">
+            <div class="letter-header">
+                <h1 class="letter-title">Love letter</h1>
+                <div class="divider"><span class="divider-dot"></span></div>
+            </div>
+
+            <div class="frames-container">
+                <div class="frame">
+                    <img src="https://images.unsplash.com/photo-1518199266791-5375a83190b7?auto=format&fit=crop&w=400&q=80" alt="Memory 1">
+                </div>
+                <div class="frame">
+                    <img src="https://images.unsplash.com/photo-1522673607200-164d1b6ce486?auto=format&fit=crop&w=400&q=80" alt="Memory 2">
+                </div>
+            </div>
+
+            <div class="salutation">My Love, Dana,</div>
+
+            <!-- ✍️ الرسالة العربية المكتوبة تدريجياً -->
+            <div class="typed-message" id="typewriterText"></div><span class="cursor" id="cursor"></span>
+
+            <div class="signature" id="signature">
+                بحبك ياحبيبتي —
+            </div>
+        </div>
+
+        <button class="cute-btn" id="nextBtn2">Our Journey ♡</button>
+    </div>
+
+    <!-- ================= PAGE 3 ================= -->
+    <div class="page" id="page3">
+        <div class="counter-card">
+            <h1 class="counter-title">Days of Loving You</h1>
+            <div class="start-date-label">Since March 20, 2026 ❤️</div>
+
+            <div class="timer-grid">
+                <div class="timer-box">
+                    <div class="timer-number" id="days">0</div>
+                    <div class="timer-unit">Days</div>
+                </div>
+                <div class="timer-box">
+                    <div class="timer-number" id="hours">0</div>
+                    <div class="timer-unit">Hours</div>
+                </div>
+                <div class="timer-box">
+                    <div class="timer-number" id="minutes">0</div>
+                    <div class="timer-unit">Mins</div>
+                </div>
+                <div class="timer-box">
+                    <div class="timer-number" id="seconds">0</div>
+                    <div class="timer-unit">Secs</div>
+                </div>
+            </div>
+
+            <div class="counter-footer">
+                ...and forever to go ✨
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // --- 0. HEART LOCK SCREEN ---
+        const heartLock = document.getElementById('heartLock');
+        const lockScreen = document.getElementById('lockScreen');
+        const progressCircle = document.getElementById('progressCircle');
+        const heartIcon = document.getElementById('heartIcon');
+        const lockHint = document.getElementById('lockHint');
+        
+        let holdTimer = null;
+        let holdProgress = 0;
+        const totalHoldTime = 3000;
+        const circleLength = 345;
+
+        function startHold(e) {
+            e.preventDefault();
+            holdProgress = 0;
+            heartIcon.style.color = '#ad4269';
+            heartIcon.style.transform = 'scale(1.2)';
+            lockHint.innerText = "Checking heart footprint...";
+
+            holdTimer = setInterval(() => {
+                holdProgress += 50;
+                let offset = circleLength - (holdProgress / totalHoldTime) * circleLength;
+                progressCircle.style.strokeDashoffset = offset;
+
+                if (holdProgress >= totalHoldTime) {
+                    clearInterval(holdTimer);
+                    unlockWebsite();
+                }
+            }, 50);
+        }
+
+        function endHold() {
+            if (holdProgress < totalHoldTime) {
+                clearInterval(holdTimer);
+                holdProgress = 0;
+                progressCircle.style.strokeDashoffset = circleLength;
+                heartIcon.style.color = '#f2b3c4';
+                heartIcon.style.transform = 'scale(1)';
+                lockHint.innerText = "Press & hold for 3 seconds";
+            }
+        }
+
+        function unlockWebsite() {
+            lockScreen.classList.add('unlocked');
+            if (!isPlaying) toggleMusic();
+        }
+
+        heartLock.addEventListener('mousedown', startHold);
+        heartLock.addEventListener('mouseup', endHold);
+        heartLock.addEventListener('mouseleave', endHold);
+        heartLock.addEventListener('touchstart', startHold);
+        heartLock.addEventListener('touchend', endHold);
+
+        // --- 1. FALLING PETALS ---
+        const petalsContainer = document.getElementById('petalsContainer');
+        function createPetal() {
+            const petal = document.createElement('div');
+            petal.classList.add('petal-particle');
+            const size = Math.random() * 12 + 10;
+            petal.style.width = `${size}px`;
+            petal.style.height = `${size}px`;
+            petal.style.left = `${Math.random() * 100}%`;
+            petal.style.animationDuration = `${Math.random() * 5 + 4}s`;
+            petalsContainer.appendChild(petal);
+
+            setTimeout(() => { petal.remove(); }, 9000);
+        }
+        setInterval(createPetal, 350);
+
+        // --- 2. MUSIC ---
+        const bgMusic = document.getElementById('bgMusic');
+        const musicToggle = document.getElementById('musicToggle');
+        const musicText = document.getElementById('musicText');
+        let isPlaying = false;
+
+        function toggleMusic() {
+            if (isPlaying) {
+                bgMusic.pause();
+                musicText.innerText = "Play Music";
+                isPlaying = false;
+            } else {
+                bgMusic.play().then(() => {
+                    musicText.innerText = "Pause Music";
+                    isPlaying = true;
+                }).catch(err => console.log(err));
+            }
+        }
+        musicToggle.addEventListener('click', toggleMusic);
+
+        // --- 3. ENVELOPE INTERACTION ---
+        const envelope = document.getElementById('envelope');
+        const titleText = document.getElementById('titleText');
+        const nextBtn1 = document.getElementById('nextBtn1');
+
+        envelope.addEventListener('click', () => {
+            if (!envelope.classList.contains('open')) {
+                envelope.classList.add('open');
+                titleText.classList.add('hidden');
+                setTimeout(() => nextBtn1.classList.add('visible'), 600);
+            }
+        });
+
+        // --- 4. TYPEWRITER (ARABIC MESSAGE) ---
+        // ✍️ اكتب نص رسالتك العربية هنا:
+        const arabicMessage = "صراحة يعني معنديش فكرة أكتب إيه عشان مش عارف أوصف حبِّي ليكي، من أول يوم عرفتك فيه وأنا فرحان وسعيد بشكل مش طبيعي، كل مرة بشوفك فيها أو بسمع صوتك فيها بيجيلي شعور حلو جدًا في قلبي، عمري ما اتعلقت بشخص زي ما اتعلقت بيكي في حياتي، أنت مش أي شخص في نظري يادانة، أنت أغلى حاجة عندي، أنت قلبي وحياتي وروحي ودنيتي بحبك وبموت فيكي ياعمري .";
+        
+        const typewriterText = document.getElementById('typewriterText');
+        const cursor = document.getElementById('cursor');
+        const signature = document.getElementById('signature');
+        const nextBtn2 = document.getElementById('nextBtn2');
+        let charIndex = 0;
+
+        function startTypewriter() {
+            if (charIndex < arabicMessage.length) {
+                typewriterText.innerHTML += arabicMessage.charAt(charIndex);
+                charIndex++;
+                setTimeout(startTypewriter, 50);
+            } else {
+                cursor.style.display = 'none';
+                signature.classList.add('visible');
+                setTimeout(() => nextBtn2.classList.add('visible'), 800);
+            }
+        }
+
+        // NAVIGATION
+        const page1 = document.getElementById('page1');
+        const page2 = document.getElementById('page2');
+        const page3 = document.getElementById('page3');
+
+        nextBtn1.addEventListener('click', () => {
+            page1.style.opacity = '0';
+            page1.style.transform = 'translateY(-20px)';
+            page1.style.pointerEvents = 'none';
+
+            setTimeout(() => {
+                page2.style.opacity = '1';
+                page2.style.transform = 'translateY(0)';
+                page2.style.pointerEvents = 'auto';
+                startTypewriter();
+            }, 400);
+        });
+
+        nextBtn2.addEventListener('click', () => {
+            page2.style.opacity = '0';
+            page2.style.transform = 'translateY(-20px)';
+            page2.style.pointerEvents = 'none';
+
+            setTimeout(() => {
+                page3.style.opacity = '1';
+                page3.style.transform = 'translateY(0)';
+                page3.style.pointerEvents = 'auto';
+            }, 400);
+        });
+
+        // --- 5. LOVE COUNTER (20 March 2026) ---
+        const startDate = new Date('2026-03-20T00:00:00');
+
+        function updateLoveCounter() {
+            const now = new Date();
+            const diff = now - startDate;
+
+            if (diff < 0) {
+                document.getElementById('days').innerText = "0";
+                document.getElementById('hours').innerText = "0";
+                document.getElementById('minutes').innerText = "0";
+                document.getElementById('seconds').innerText = "0";
+                return;
+            }
+
+            const days = Math.floor(diff / (1000 * 60 * 60 * 24));
+            const hours = Math.floor((diff / (1000 * 60 * 60)) % 24);
+            const minutes = Math.floor((diff / 1000 / 60) % 60);
+            const seconds = Math.floor((diff / 1000) % 60);
+
+            document.getElementById('days').innerText = days;
+            document.getElementById('hours').innerText = hours;
+            document.getElementById('minutes').innerText = minutes;
+            document.getElementById('seconds').innerText = seconds;
+        }
+
+        setInterval(updateLoveCounter, 1000);
+        updateLoveCounter();
+    </script>
+</body>
+</html>
